@@ -1,0 +1,30 @@
+version: '3.9'
+
+services:
+  products-db:
+    image: postgres:16-alpine
+    container_name: luxlamp-products-db
+    environment:
+      POSTGRES_DB: products_db
+      POSTGRES_USER: postgres
+      POSTGRES_PASSWORD: postgres
+    ports:
+      - "5432:5432"
+    volumes:
+      - products_data:/var/lib/postgresql/data
+
+  orders-db:
+    image: postgres:16-alpine
+    container_name: luxlamp-orders-db
+    environment:
+      POSTGRES_DB: orders_db
+      POSTGRES_USER: postgres
+      POSTGRES_PASSWORD: postgres
+    ports:
+      - "5433:5432"
+    volumes:
+      - orders_data:/var/lib/postgresql/data
+
+volumes:
+  products_data:
+  orders_data:
