@@ -1,6 +1,24 @@
 const express = require('express');
 const router = express.Router();
 const pool = require('../db');
+const auth = require('../middleware/auth');
+
+// GET /api/v1/products/admin-list — все товары включая скрытые (только для admin)
+router.get('/admin-list', auth, async (req, res) => {
+  try {
+    const result = await pool.query(
+      `SELECT p.id, p.name, p.slug, p.price, p.stock, p.is_active,
+              json_build_object('id', c.id, 'name', c.name) AS category
+       FROM products p
+       JOIN categories c ON p.category_id = c.id
+       ORDER BY p.id DESC`
+    );
+    res.json({ data: result.rows });
+  } catch (err) {
+    console.error(err);
+    res.status(500).json({ error: 'Internal server error' });
+  }
+});
 
 // GET /api/v1/products/by-id/:id  (для внутреннего использования orders-service)
 router.get('/by-id/:id', async (req, res) => {
@@ -138,7 +156,7 @@ router.get('/:slug', async (req, res) => {
 });
 
 // POST /api/v1/products
-router.post('/', async (req, res) => {
+router.post('/', auth, async (req, res) => {
   const client = await pool.connect();
   try {
     const { category_id, name, slug, description, price, stock, image_url, attributes } = req.body;
@@ -192,7 +210,7 @@ router.post('/', async (req, res) => {
 });
 
 // PUT /api/v1/products/:id
-router.put('/:id', async (req, res) => {
+router.put('/:id', auth, async (req, res) => {
   const client = await pool.connect();
   try {
     const { id } = req.params;
@@ -257,7 +275,7 @@ router.put('/:id', async (req, res) => {
 });
 
 // DELETE /api/v1/products/:id  (soft delete: is_active = false)
-router.delete('/:id', async (req, res) => {
+router.delete('/:id', auth, async (req, res) => {
   try {
     const { id } = req.params;
     const result = await pool.query(

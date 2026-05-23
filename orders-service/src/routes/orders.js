@@ -1,6 +1,7 @@
 const express = require('express');
 const router = express.Router();
 const pool = require('../db');
+const auth = require('../middleware/auth');
 
 const VALID_STATUSES = ['new', 'confirmed', 'processing', 'shipped', 'delivered', 'cancelled'];
 
@@ -133,8 +134,8 @@ router.post('/', async (req, res) => {
   }
 });
 
-// GET /api/v1/orders  — список заказов (для admin-service)
-router.get('/', async (req, res) => {
+// GET /api/v1/orders  — список заказов (только для admin)
+router.get('/', auth, async (req, res) => {
   try {
     const { status, page = 1, limit = 20 } = req.query;
     const pageNum = Math.max(1, parseInt(page) || 1);
@@ -242,8 +243,8 @@ router.get('/:orderNumber', async (req, res) => {
   }
 });
 
-// PATCH /api/v1/orders/:id/status  — изменить статус заказа
-router.patch('/:id/status', async (req, res) => {
+// PATCH /api/v1/orders/:id/status  — изменить статус заказа (только для admin)
+router.patch('/:id/status', auth, async (req, res) => {
   const client = await pool.connect();
   try {
     const orderId = parseInt(req.params.id);
